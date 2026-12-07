@@ -30,7 +30,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-hook-form": "7.91.0",
-    "react-router-dom": "7.18.4",
+    "react-router-dom": "7.18.6",
     "vbss-translator": "2.0.0",
     "vbss-ui": "^0.2.2",
     "zod": "4.6.7"
@@ -56,13 +56,15 @@
     "vitest": "5.0.5"
   },
   "resolutions": {
-    "**/@typescript-eslint/typescript-estree/minimatch": "11.0.1",
-    "@isaacs/nonrecursive-glob-match": "1.0.1",
+    "**/@typescript-eslint/typescript-estree/minimatch": "11.0.9",
+    "@isaacs/nonrecursive-glob-match": "1.1.0",
     "@babel/runtime": "7.29.2",
     "ajv": "6.15.0",
     "axios": "1.20.0",
     "braces": "3.0.3",
     "cross-spawn": "7.0.6",
+    "react-router": "7.18.6",
+    "react-router-dom": "7.18.6",
     "esbuild": "0.25.12",
     "flatted": "3.4.2",
     "follow-redirects": "1.16.2",
