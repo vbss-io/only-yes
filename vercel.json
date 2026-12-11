@@ -1,5 +1,6 @@
 {
-  "buildCommand": "yarn build",
+  "installCommand": "npx --yes pnpm@10.34.9 install --frozen-lockfile",
+  "buildCommand": "pnpm run build",
   "rewrites": [
     {
       "source": "/:code([A-Za-z0-9]{5})",
