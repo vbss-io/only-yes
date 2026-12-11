@@ -1,0 +1,9 @@
+minimumReleaseAge: 20160
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+trustPolicyExclude:
+  - undici-types@6.19.8
+allowBuilds: {}
+overrides:
+  rimraf>glob: 14.0.6
+  "@typescript-eslint/typescript-estree>minimatch": 11.0.9

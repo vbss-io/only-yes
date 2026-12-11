@@ -19,39 +19,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: yarn
-      - name: Install (frozen, no scripts)
-        run: yarn install --frozen-lockfile --ignore-scripts
-      - name: Lock guard (lockfile vs base)
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          BASE=origin/main
-          if [ "$EVENT_NAME" = "push" ]; then
-            if [ -n "$BEFORE_SHA" ] && ! echo "$BEFORE_SHA" | grep -Eq '^0+$' && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
-              BASE="$BEFORE_SHA"
-            else
-              BASE=HEAD~1
-            fi
-          fi
-          echo "lock-guard base: $BASE"
-          node .github/lock-guard.mjs --base "$BASE"
-      - name: Lock guard (installed tree)
-        run: node .github/lock-guard.mjs --base HEAD --installed .
+          cache: pnpm
+      - name: Install (frozen)
+        run: pnpm install --frozen-lockfile
       - name: Audit production dependencies
         run: node .github/audit-gate.mjs
       - name: Lint
-        run: yarn lint
+        run: pnpm run lint
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm run typecheck
       - name: Build
-        run: yarn build
+        run: pnpm run build
 
   tests:
     name: web-tests
@@ -59,14 +41,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: yarn
-      - name: Install (frozen, no scripts)
-        run: yarn install --frozen-lockfile --ignore-scripts
+          cache: pnpm
+      - name: Install (frozen)
+        run: pnpm install --frozen-lockfile
       - name: Tests with coverage gate
-        run: yarn test:coverage
+        run: pnpm run test:coverage
 
   web-checks:
     name: web-checks

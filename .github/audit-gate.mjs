@@ -33,25 +33,25 @@ const readAllowlist = (today) => {
 }
 
 const readAdvisories = () => {
-  if (!existsSync(join(repoRoot, 'yarn.lock'))) throw new Error(`yarn.lock not found in ${repoRoot}`)
-  const audit = spawnSync('yarn', ['audit', '--groups', 'dependencies', '--json'], {
+  if (!existsSync(join(repoRoot, 'pnpm-lock.yaml'))) throw new Error(`pnpm-lock.yaml not found in ${repoRoot}`)
+  const audit = spawnSync('corepack', ['pnpm', 'audit', '--prod', '--json'], {
     cwd: repoRoot,
     encoding: 'utf8',
     shell: process.platform === 'win32',
     maxBuffer: 64 * 1024 * 1024
   })
   if (audit.error) throw audit.error
+  let report
+  try {
+    report = JSON.parse(audit.stdout)
+  } catch {
+    throw new Error(`pnpm audit produced no JSON report (exit ${audit.status}): ${audit.stderr}`)
+  }
+  if (!report.advisories || !(report.metadata?.totalDependencies > 0)) {
+    throw new Error(`pnpm audit inspected no dependencies (exit ${audit.status}): ${audit.stdout.slice(0, 500)}`)
+  }
   const advisories = new Map()
-  let summarySeen = false
-  for (const line of audit.stdout.split('\n')) {
-    if (!line.trim()) continue
-    const event = JSON.parse(line)
-    if (event.type === 'auditSummary') {
-      if (!(event.data.totalDependencies > 0)) throw new Error('yarn audit inspected no dependencies')
-      summarySeen = true
-    }
-    if (event.type !== 'auditAdvisory') continue
-    const advisory = event.data.advisory
+  for (const advisory of Object.values(report.advisories)) {
     const key = advisory.github_advisory_id
     const current = advisories.get(key) ?? {
       ghsa: key,
@@ -60,10 +60,11 @@ const readAdvisories = () => {
       title: advisory.title,
       paths: new Set()
     }
-    current.paths.add(event.data.resolution.path)
+    for (const finding of advisory.findings ?? []) {
+      for (const path of finding.paths ?? []) current.paths.add(path)
+    }
     advisories.set(key, current)
   }
-  if (!summarySeen) throw new Error(`yarn audit produced no summary (exit ${audit.status}): ${audit.stderr}`)
   return [...advisories.values()]
 }
 
